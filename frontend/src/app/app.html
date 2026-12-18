@@ -1,0 +1,23 @@
+<header class="navbar">
+  <nav aria-label="Main Navigation">
+    <a routerLink="/products" class="brand">IPL Franchise Store</a>
+
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/products" routerLinkActive="active">Catalogue</a>
+      <a routerLink="/cart" routerLinkActive="active">Cart</a>
+      <a routerLink="/orders" routerLinkActive="active">Order History</a>
+      @if (auth.hasPermission('roles:manage')) {
+        <a routerLink="/admin/roles" routerLinkActive="active">Roles & Permissions</a>
+      }
+      <span class="user-badge">{{ auth.user()?.fullName }} ({{ auth.user()?.roles?.join(', ') }})</span>
+      <button type="button" (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Sign In</a>
+      <a routerLink="/signup" routerLinkActive="active">Sign Up</a>
+    }
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

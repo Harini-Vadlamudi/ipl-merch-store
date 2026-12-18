@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IplStore.Api/IplStore.Api.csproj" />
+    <Project Path="src/IplStore.Application/IplStore.Application.csproj" />
+    <Project Path="src/IplStore.Domain/IplStore.Domain.csproj" />
+    <Project Path="src/IplStore.Infrastructure/IplStore.Infrastructure.csproj" />
+  </Folder>
+</Solution>

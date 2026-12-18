@@ -1,0 +1,6 @@
+@IplStore.Api_HostAddress = http://localhost:5105
+
+GET {{IplStore.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
