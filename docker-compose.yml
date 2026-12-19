@@ -15,10 +15,10 @@ services:
       - Jwt__SecretKey=${JWT_SECRET:-SuperSecretLocalDevSigningKeyForIplStore_Min32Chars!}
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8080' || exit 1"]
-      interval: 15s
+      interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 10s
+      retries: 5
+      start_period: 60s
 
   web:
     build:
