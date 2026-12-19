@@ -25,7 +25,7 @@ Full-stack e-commerce web application for official IPL franchise merchandise bui
 Launch the emulator with network access enabled so the API Docker container can connect via `host.docker.internal`:
 
 ```powershell
-& "\$env:ProgramFiles\Azure Cosmos DB Emulator\Microsoft.Azure.Cosmos.Emulator.exe" /AllowNetworkAccess /NoFirewall /Key=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==
+& "$env:ProgramFiles\Azure Cosmos DB Emulator\Microsoft.Azure.Cosmos.Emulator.exe" /AllowNetworkAccess /NoFirewall /Key=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==
 ```
 
 Wait for the Data Explorer to open at `https://localhost:8081/_explorer/index.html`.
@@ -66,8 +66,8 @@ Open **`http://localhost:4200`** in your browser.
 
 ### Backend Tests (xUnit)
 ```powershell
-\$img = (Get-Content Dockerfile | Select-Object -First 1).Split(" ")[1]
-docker run --rm -v "PWD:/src" -w /src img dotnet test tests/IplStore.Tests/IplStore.Tests.csproj --logger "console;verbosity=detailed"
+$img = (Get-Content Dockerfile | Select-Object -First 1).Split(" ")[1]
+docker run --rm -v "${PWD}:/src" -w /src $img dotnet test tests/IplStore.Tests/IplStore.Tests.csproj --logger "console;verbosity=detailed"
 ```
 
 ### Frontend Tests (Angular / Vitest)
@@ -75,6 +75,26 @@ docker run --rm -v "PWD:/src" -w /src img dotnet test tests/IplStore.Tests/IplSt
 cd frontend
 npm test -- --watch=false
 ```
+
+---
+
+## Configuration & Environment Variables
+
+| Setting | Local Dev Default (`appsettings.Development.json`) | Docker / Production Override |
+| :--- | :--- | :--- |
+| `CosmosDb:Host` / `Port` | `host.docker.internal` / `8081` | `COSMOS_HOST` / `COSMOS_PORT` (or `CosmosDb__Endpoint`) |
+| `CosmosDb:AccountKey` | Local Emulator Key | `COSMOS_KEY` (via secret store / env var) |
+| `CosmosDb:DatabaseName` | `IplMerchStoreDb` | `CosmosDb__DatabaseName` |
+| `Jwt:SecretKey` | Local Dev Signing Key | `JWT_SECRET` (min 32 chars) |
+| `AllowedOrigins` | `["http://localhost:4200"]` | `AllowedOrigins__0` |
+
+---
+
+## Evaluator Walkthrough (Core Scenarios)
+1. **Browse & Pagination:** Sign in as `asha@iplstore.in` (`Password123!`), set **Page Size = 2**, and step through pages using Cosmos DB `ContinuationToken` pagination or filter by **Franchise** / **Type**.
+2. **Concurrent Checkout Race (`stock = 2` -> `0`, never `< 0`):** Open two browser windows (Asha and Ravi), add the last **KKR Signed Photo** to both carts, and place orders simultaneously. Only one order succeeds; the other fails cleanly with `409 Conflict` (`ProblemDetails`) without overselling.
+3. **Price Change After Cart Add:** Add **CSK Cap** (`₹499.00`) to Asha's cart. In another window as `admin@iplstore.in`, open **CSK Cap** and update its price to `₹549.00`. Refresh Asha's cart to see the warning banner requiring explicit acceptance before checkout, while Asha's earlier orders retain `₹499.00`.
+4. **Idempotent Retries:** Retrying a cart mutation with the same `X-Request-Id` or checkout with the same `OrderId` returns the original result without double-deducting stock.
 
 ---
 
