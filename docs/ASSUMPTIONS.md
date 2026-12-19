@@ -4,7 +4,7 @@
 * **Currency & Precision:** All product prices and order totals are stored and calculated in **Indian Rupees (INR)** using `decimal` values rounded to 2 decimal places (`₹1,999.00`).
 * **Timestamps & Timezones:** All audit logs and order creation timestamps are persisted in **UTC** (`DateTimeOffset.UtcNow`) in Cosmos DB and converted to **IST (`Asia/Kolkata`)** in the Angular frontend by default.
 * **Cart Quantity Limits:** Each cart line enforces a strict boundary of `1` to `10` units, further capped by the product's current `StockQuantity`.
-* **Price & Stock Volatility:** Carts store a snapshot of unit prices at the time an item is added. If an admin changes a product's price or stock drops below the requested quantity before checkout, the API flags the cart and blocks checkout until the user explicitly reviews and accepts the updated cart.
+* **Price & Stock Volatility:** Carts store a snapshot of unit prices at the time an item is added. If an admin changes a product's price or stock drops below the requested quantity before checkout, the API flags the cart and blocks checkout until the user explicitly reviews and accepts the updated cart. All product prices are tax-inclusive (INR MRP); shipping fees are intentionally excluded from v1 scope.
 * **Order Immutability:** Completed orders store an immutable snapshot of product names, quantities, and unit prices at purchase time so subsequent admin price changes never alter historical receipts.
 
 ## Extra Scenarios Added Beyond the Minimum

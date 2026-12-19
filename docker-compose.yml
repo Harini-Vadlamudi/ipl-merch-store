@@ -8,11 +8,24 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - CosmosDb__Host=host.docker.internal
-      - CosmosDb__Port=8081
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - CosmosDb__Host=${COSMOS_HOST:-host.docker.internal}
+      - CosmosDb__Port=${COSMOS_PORT:-8081}
+      - CosmosDb__AccountKey=${COSMOS_KEY:-C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==}
+      - Jwt__SecretKey=${JWT_SECRET:-SuperSecretLocalDevSigningKeyForIplStore_Min32Chars!}
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8080' || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      api:
+        condition: service_healthy

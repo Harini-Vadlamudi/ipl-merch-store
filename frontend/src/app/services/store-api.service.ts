@@ -10,11 +10,12 @@ import {
   ProductType,
   RoleDto
 } from '../models/store.models';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class StoreApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5000/api/v1';
+  private readonly baseUrl = environment.apiBaseUrl;
 
   // Auth
   signup(email: string, fullName: string, password: string): Observable<AuthResponse> {

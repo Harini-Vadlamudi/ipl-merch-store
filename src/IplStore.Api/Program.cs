@@ -66,14 +66,20 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-builder.Services.AddCors(opt => opt.AddPolicy("AngularDev", p =>
-    p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:4200"];
+
+builder.Services.AddCors(opt => opt.AddPolicy("AppCorsPolicy", policy =>
+    policy.WithOrigins(allowedOrigins)
+          .AllowAnyHeader()
+          .AllowAnyMethod()
+          .WithExposedHeaders("X-Correlation-Id")));
 
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
-app.UseCors("AngularDev");
+app.UseCors("AppCorsPolicy");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

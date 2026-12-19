@@ -90,7 +90,7 @@ import { ApiProblemDetails, CartDto, CartLine } from '../models/store.models';
           </table>
 
           <div class="checkout-box">
-            <p class="total"><strong>Cart Total:</strong> {{ c.totalInr | currency:'INR':'symbol':'1.2-2' }}</p>
+            <p class="total"><strong>Cart Total (incl. taxes):</strong> {{ c.totalInr | currency:'INR':'symbol':'1.2-2' }}</p>
             <button
               type="button"
               [disabled]="c.requiresPriceOrStockAcknowledgement || checkingOut()"

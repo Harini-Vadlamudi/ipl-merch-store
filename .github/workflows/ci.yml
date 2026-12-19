@@ -53,3 +53,14 @@ jobs:
 
       - name: Run unit tests
         run: npm test -- --watch=false
+
+  docker-build-check:
+    name: Docker Image Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API Docker image
+        run: docker build -t iplstore-api:${{ github.sha }} .
+      - name: Build Frontend Docker image
+        run: docker build -t iplstore-web:${{ github.sha }} ./frontend
+
